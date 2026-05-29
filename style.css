@@ -94,6 +94,17 @@ body {
     z-index: 10;
 }
 
+/* AI Note: Ghosts use a cyan neon palette to contrast with the player's yellow. 
+   The glow effect (box-shadow) maintains the retro-modern aesthetic. */
+.ghost {
+    width: 80%;
+    height: 80%;
+    background-color: #00ffff;
+    border-radius: 50% 50% 0 0; /* Traditional ghost-like rounded top */
+    box-shadow: 0 0 15px #00ffff;
+    z-index: 5;
+}
+
 #status-message {
     position: absolute;
     top: 50%;

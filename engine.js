@@ -36,18 +36,14 @@ class GameEngine {
      */
     getInitialState() {
         const grid = this.config.map.map(row => [...row]);
-        
-        // AI Note: Explicitly clearing the player spawn tile (1,1) of coins. 
-        // This prevents double-rendering conflicts (player + coin in the same flex container)
-        // and ensures the win condition reflects only the coins reachable by the player.
         const spawnX = 1;
         const spawnY = 1;
+
         if (grid[spawnY][spawnX] === 2) {
             grid[spawnY][spawnX] = 0;
         }
 
         let totalCoins = 0;
-        // Count coins after clearing the spawn tile
         grid.forEach(row => row.forEach(tile => {
             if (tile === 2) totalCoins++;
         }));
@@ -59,14 +55,82 @@ class GameEngine {
                 direction: 'none',
                 isAlive: true
             },
+            // AI Note: Ghosts are independent entities with their own coordinate tracking.
+            // Starting positions are set to opposite corners to provide initial space for the player.
+            entities: [
+                { id: 'g1', type: 'ghost', x: 8, y: 8, startX: 8, startY: 8 },
+                { id: 'g2', type: 'ghost', x: 8, y: 1, startX: 8, startY: 1 }
+            ],
             score: 0,
             lives: this.config.initialLives,
             remainingCoins: totalCoins,
             currentLevel: 1,
             levelStatus: 'playing',
-            entities: [],
             grid: grid
         };
+    }
+
+    /**
+     * AI Note: updateGhosts cycles through all ghost entities and attempts to move 
+     * them to a random adjacent valid tile. This creates a basic 'unpredictable' AI.
+     */
+    updateGhosts() {
+        if (this.state.levelStatus !== 'playing') return;
+
+        this.state.entities.forEach(ghost => {
+            const directions = [
+                { x: 0, y: -1 }, // up
+                { x: 0, y: 1 },  // down
+                { x: -1, y: 0 }, // left
+                { x: 1, y: 0 }   // right
+            ];
+
+            // Filter for valid moves only
+            const validMoves = directions.filter(dir => 
+                this.isValidMove(ghost.x + dir.x, ghost.y + dir.y)
+            );
+
+            if (validMoves.length > 0) {
+                const move = validMoves[Math.floor(Math.random() * validMoves.length)];
+                ghost.x += move.x;
+                ghost.y += move.y;
+            }
+        });
+    }
+
+    /**
+     * AI Note: Collision detection checks if player and ghost share the same grid index.
+     * On collision, we decrement lives and either reset positions or trigger Game Over.
+     */
+    checkCollisions() {
+        if (this.state.levelStatus !== 'playing') return;
+
+        const collision = this.state.entities.some(ghost => 
+            ghost.x === this.state.player.x && ghost.y === this.state.player.y
+        );
+
+        if (collision) {
+            this.state.lives--;
+            if (this.state.lives <= 0) {
+                this.state.levelStatus = 'gameover';
+            } else {
+                this.resetPositions();
+            }
+        }
+    }
+
+    /**
+     * AI Note: Resets player and ghosts to their spawn coordinates without resetting score/grid.
+     */
+    resetPositions() {
+        this.state.player.x = 1;
+        this.state.player.y = 1;
+        this.state.player.direction = 'none';
+
+        this.state.entities.forEach(ghost => {
+            ghost.x = ghost.startX;
+            ghost.y = ghost.startY;
+        });
     }
 
     /**
@@ -94,6 +158,7 @@ class GameEngine {
             this.state.player.direction = direction;
             
             this.handleTileInteraction(nextX, nextY);
+            this.checkCollisions(); // Immediate check after player moves
         }
     }
 
