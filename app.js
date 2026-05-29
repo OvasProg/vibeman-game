@@ -38,8 +38,6 @@ class UIRenderer {
         const cell = document.createElement("div");
         cell.classList.add("tile");
 
-        // AI Note: Structural separation. Walls are property of the tile,
-        // but coins and players are independent entities rendered INSIDE the tile.
         if (tile === 1) {
           cell.classList.add("wall");
         } else if (tile === 2) {
@@ -48,12 +46,12 @@ class UIRenderer {
           cell.appendChild(coinEl);
         }
 
-        // Render Ghosts
+        // Render Entities (Ghosts & Medkits)
         this.engine.state.entities.forEach((entity) => {
-          if (entity.type === "ghost" && entity.x === x && entity.y === y) {
-            const ghostEl = document.createElement("div");
-            ghostEl.classList.add("ghost");
-            cell.appendChild(ghostEl);
+          if (entity.x === x && entity.y === y) {
+            const entityEl = document.createElement("div");
+            entityEl.classList.add(entity.type); // "ghost" or "medkit"
+            cell.appendChild(entityEl);
           }
         });
 
@@ -71,9 +69,10 @@ class UIRenderer {
       });
     });
 
-    // Handle Victory/GameOver Status
+    // AI Note: Status messages are now dynamic. Victory is only announced 
+    // after clearing all 3 levels.
     if (this.engine.state.levelStatus === "victory") {
-      this.statusEl.textContent = "LEVEL 1 CLEAR! VICTORY!";
+      this.statusEl.textContent = "YOU WIN! ALL LEVELS CLEARED!";
       this.statusEl.classList.remove("hidden");
     } else if (this.engine.state.levelStatus === "gameover") {
       this.statusEl.textContent = "GAME OVER";

@@ -105,6 +105,17 @@ body {
     z-index: 5;
 }
 
+/* AI Note: Medkits are rendered as vibrant green crosses using a clip-path 
+   to ensure they are visually distinct from the circular players/ghosts. */
+.medkit {
+    width: 60%;
+    height: 60%;
+    background-color: #00ff00;
+    clip-path: polygon(35% 0%, 65% 0%, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%);
+    box-shadow: 0 0 10px #00ff00;
+    z-index: 5;
+}
+
 #status-message {
     position: absolute;
     top: 50%;
