@@ -72,11 +72,13 @@ class UIRenderer {
     // AI Note: Status messages are now dynamic. Victory is only announced 
     // after clearing all 3 levels.
     if (this.engine.state.levelStatus === "victory") {
-      this.statusEl.textContent = "YOU WIN! ALL LEVELS CLEARED!";
+      this.statusEl.querySelector("#status-text").textContent = "YOU WIN! ALL LEVELS CLEARED!";
       this.statusEl.classList.remove("hidden");
     } else if (this.engine.state.levelStatus === "gameover") {
-      this.statusEl.textContent = "GAME OVER";
+      this.statusEl.querySelector("#status-text").textContent = "GAME OVER";
       this.statusEl.classList.remove("hidden");
+    } else {
+      this.statusEl.classList.add("hidden");
     }
   }
 }
@@ -84,6 +86,53 @@ class UIRenderer {
 document.addEventListener("DOMContentLoaded", () => {
   const engine = new GameEngine();
   const renderer = new UIRenderer(engine);
+
+  const startScreen = document.getElementById("start-screen");
+  const statusMessage = document.getElementById("status-message");
+  const startBtn = document.getElementById("start-button");
+  const restartBtn = document.getElementById("restart-button");
+
+  let gameLoop;
+
+  const startGame = () => {
+    engine.state.levelStatus = "playing";
+    startScreen.classList.add("hidden");
+    statusMessage.classList.add("hidden");
+    startLoop();
+  };
+
+  /**
+   * AI Note: The restart orchestration clears any existing interval before 
+   * resetting the engine. This prevents multiple parallel loops from 
+   * fighting over the state.
+   */
+  const restartGame = () => {
+    clearInterval(gameLoop);
+    engine.resetGame();
+    statusMessage.classList.add("hidden");
+    renderer.render();
+    startLoop();
+  };
+
+  const startLoop = () => {
+    clearInterval(gameLoop);
+    gameLoop = setInterval(() => {
+      if (engine.state.levelStatus === "playing") {
+        engine.updateGhosts();
+        engine.checkCollisions();
+        renderer.render();
+      } else if (
+        engine.state.levelStatus === "gameover" ||
+        engine.state.levelStatus === "victory"
+      ) {
+        clearInterval(gameLoop);
+        renderer.render(); // Final render to show victory/gameover message
+      }
+    }, 400);
+  };
+
+  startBtn.addEventListener("click", startGame);
+  restartBtn.addEventListener("click", restartGame);
 
   // AI Note: Input mapping for both Arrows and WASD keys.
   const keyMap = {
@@ -102,6 +151,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   window.addEventListener("keydown", (e) => {
+    if (engine.state.levelStatus !== "playing") return;
+
     const direction = keyMap[e.key];
     if (direction) {
       engine.movePlayer(direction);
@@ -109,21 +160,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // AI Note: Establish a repeating interval for ghost movement and collision checks.
-  // This turns the static grid into a dynamic game environment.
-  const gameLoop = setInterval(() => {
-    if (engine.state.levelStatus === "playing") {
-      engine.updateGhosts();
-      engine.checkCollisions();
-      renderer.render();
-    } else if (
-      engine.state.levelStatus === "gameover" ||
-      engine.state.levelStatus === "victory"
-    ) {
-      clearInterval(gameLoop);
-    }
-  }, 400);
-
-  // Initial Render
+  // Initial Render (shows Start Screen)
   renderer.render();
 });

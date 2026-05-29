@@ -7,8 +7,14 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- AI Note: Basic structure for VibeMan. Placeholders for UI elements are separated from the game container to support decoupled rendering logic in later phases. -->
     <div id="game-container">
+        <!-- AI Note: Start screen overlay is isolated from the game board to ensure clean state management. -->
+        <div id="start-screen" class="overlay">
+            <h1>VIBEMAN</h1>
+            <p>THE ECHO GRID</p>
+            <button id="start-button">START GAME</button>
+        </div>
+
         <header id="ui-overlay">
             <div class="stat">SCORE: <span id="score">0</span></div>
             <div class="stat">LIVES: <span id="lives">3</span></div>
@@ -16,13 +22,16 @@
         </header>
         
         <div id="game-board">
-            <!-- Grid will be rendered here via JS in later phases -->
+            <!-- Grid will be rendered here via JS -->
         </div>
 
-        <div id="status-message" class="hidden"></div>
+        <!-- AI Note: Status message repurposed as a victory/gameover screen with a restart trigger. -->
+        <div id="status-message" class="overlay hidden">
+            <div id="status-text"></div>
+            <button id="restart-button">PLAY AGAIN</button>
+        </div>
     </div>
 
-    <!-- Scripts linked in order of dependency -->
     <script src="engine.js"></script>
     <script src="app.js"></script>
 </body>

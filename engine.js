@@ -61,9 +61,18 @@ class GameEngine {
             lives: this.config.initialLives,
             remainingCoins: totalCoins,
             currentLevel: level,
-            levelStatus: 'playing',
+            levelStatus: 'init', // AI Note: Starts in 'init' to wait for Start button.
             grid: grid
         };
+    }
+
+    /**
+     * AI Note: Full game reset routine. This restores the engine to a 
+     * clean Level 1 state while preserving the configuration templates.
+     */
+    resetGame() {
+        this.state = this.getInitialState();
+        this.state.levelStatus = 'playing';
     }
 
     /**
