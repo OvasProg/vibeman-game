@@ -45,15 +45,75 @@ body {
 }
 
 #game-board {
-    width: 600px; /* Base placeholder width */
-    height: 600px; /* Base placeholder height */
+    width: 600px;
+    height: 600px;
     background-color: #000;
     position: relative;
     border: 1px solid #333;
+    display: grid; /* AI Note: Grid display is essential for our coordinate-to-visual mapping */
 }
 
-.stat span {
-    color: var(--accent-color);
+/* AI Note: Tiles act as the structural containers. Flex centering ensures that any 
+   decoupled children (coins, players, ghosts) are perfectly aligned without 
+   altering the tile's own layout footprint. */
+.tile {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.wall {
+    background-color: #1a1a1a;
+    /* AI Note: Removed external border to ensure wall blocks render as a 
+       contiguous uniform mass. Only the inset shadow remains for depth. */
+    box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.15);
+}
+
+/* AI Note: Coins are now independent child nodes. Their dimensions no longer 
+   conflict with the structural grid cell because they are centered via the 
+   parent's flexbox properties. */
+.coin {
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-color);
+    flex-shrink: 0; /* Prevent the coin from ever being squished */
+}
+
+.player {
+    width: 80%;
+    height: 80%;
+    background-color: #ffff00; /* Classic Pac-Man Yellow */
+    border-radius: 50%;
+    box-shadow: 0 0 15px #ffff00;
+    z-index: 10;
+}
+
+#status-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.9);
+    color: var(--text-color);
+    padding: 20px 40px;
+    border: 2px solid var(--text-color);
+    font-size: 2rem;
+    text-align: center;
+    z-index: 100;
+    box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+}
+
+/* AI Note: This high-specificity selector and !important flag prevent layout bleeding. 
+   ID selectors have higher weight than class selectors, so #status-message.hidden 
+   ensures that visibility states aren't overridden by base ID styles. */
+#status-message.hidden {
+    display: none !important;
 }
 
 .hidden {

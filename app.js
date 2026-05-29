@@ -1,31 +1,94 @@
 /**
- * AI Note: Entry point for the application. It bootstraps the GameEngine and 
- * handles the bridge between the logic layer and the browser environment.
+ * AI Note: The UIRenderer class is responsible for the visual representation of the game.
+ * It uses a reactive approach, re-rendering the entire board when the state changes.
+ * This is decoupled from the engine logic, as it only reads the engine's state.
  */
+class UIRenderer {
+    constructor(engine) {
+        this.engine = engine;
+        this.boardEl = document.getElementById('game-board');
+        this.scoreEl = document.getElementById('score');
+        this.livesEl = document.getElementById('lives');
+        this.levelEl = document.getElementById('level');
+        this.statusEl = document.getElementById('status-message');
+
+        // Configure CSS Grid dynamically based on engine dimensions
+        const rows = this.engine.state.grid.length;
+        const cols = this.engine.state.grid[0].length;
+        this.boardEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+        this.boardEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    }
+
+    /**
+     * AI Note: render() iterates through the engine's grid and creates DOM elements.
+     * While less performant than Canvas for large games, this DOM-based approach 
+     * allows for easy styling with CSS and serves the project's scale perfectly.
+     */
+    render() {
+        // Sync UI stats
+        this.scoreEl.textContent = this.engine.state.score;
+        this.livesEl.textContent = this.engine.state.lives;
+        this.levelEl.textContent = this.engine.state.currentLevel;
+
+        // Clear and rebuild board
+        this.boardEl.innerHTML = '';
+        
+        this.engine.state.grid.forEach((row, y) => {
+            row.forEach((tile, x) => {
+                const cell = document.createElement('div');
+                cell.classList.add('tile');
+                
+                // AI Note: Structural separation. Walls are property of the tile, 
+                // but coins and players are independent entities rendered INSIDE the tile.
+                if (tile === 1) {
+                    cell.classList.add('wall');
+                } else if (tile === 2) {
+                    const coinEl = document.createElement('div');
+                    coinEl.classList.add('coin');
+                    cell.appendChild(coinEl);
+                }
+                
+                // Render Player
+                if (this.engine.state.player.x === x && this.engine.state.player.y === y) {
+                    const playerEl = document.createElement('div');
+                    playerEl.classList.add('player');
+                    cell.appendChild(playerEl);
+                }
+
+                this.boardEl.appendChild(cell);
+            });
+        });
+
+        // Handle Victory/Status
+        if (this.engine.state.levelStatus === 'victory') {
+            this.statusEl.textContent = "LEVEL 1 CLEAR! VICTORY!";
+            this.statusEl.classList.remove('hidden');
+        }
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Initialize the Engine
     const engine = new GameEngine();
+    const renderer = new UIRenderer(engine);
 
-    // Verify Initialization
-    console.log("VibeMan: The Echo Grid - Initialization Phase 0");
-    console.log("Engine Ready:", engine);
-    console.log("Initial State Schema:", engine.state);
-    console.log("Configuration:", engine.config);
-
-    // AI Note: UI synchronization logic will eventually reside here or in a dedicated Renderer class.
-    const scoreEl = document.getElementById('score');
-    const livesEl = document.getElementById('lives');
-    const levelEl = document.getElementById('level');
-
-    // Basic UI sync placeholder
-    const syncUI = () => {
-        scoreEl.textContent = engine.state.score;
-        livesEl.textContent = engine.state.lives;
-        levelEl.textContent = engine.state.currentLevel;
+    // AI Note: Input mapping for both Arrows and WASD keys.
+    const keyMap = {
+        'ArrowUp': 'up', 'w': 'up', 'W': 'up',
+        'ArrowDown': 'down', 's': 'down', 'S': 'down',
+        'ArrowLeft': 'left', 'a': 'left', 'A': 'left',
+        'ArrowRight': 'right', 'd': 'right', 'D': 'right'
     };
 
-    syncUI();
-    
-    window.gameEngine = engine; // Expose to console for debugging
+    window.addEventListener('keydown', (e) => {
+        const direction = keyMap[e.key];
+        if (direction) {
+            engine.movePlayer(direction);
+            renderer.render();
+        }
+    });
+
+    // Initial Render
+    renderer.render();
+    console.log("Phase 1: Game Ready and Rendered.");
 });
+
