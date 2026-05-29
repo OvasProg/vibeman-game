@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeMan: The Echo Grid</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- AI Note: Basic structure for VibeMan. Placeholders for UI elements are separated from the game container to support decoupled rendering logic in later phases. -->
+    <div id="game-container">
+        <header id="ui-overlay">
+            <div class="stat">SCORE: <span id="score">0</span></div>
+            <div class="stat">LIVES: <span id="lives">3</span></div>
+            <div class="stat">LEVEL: <span id="level">1</span></div>
+        </header>
+        
+        <div id="game-board">
+            <!-- Grid will be rendered here via JS in later phases -->
+        </div>
+
+        <div id="status-message" class="hidden"></div>
+    </div>
+
+    <!-- Scripts linked in order of dependency -->
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
